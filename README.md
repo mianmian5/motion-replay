@@ -2,6 +2,16 @@
 
 Motion Replay is an offline browser player for reviewing vehicle movements. Pause a scene to see where each car was, how fast it was moving and when braking began. The camera views, overhead tracks and vehicle signals share one timeline.
 
+## Collision demo
+
+[![Animated preview of a synthetic rear-end collision in the tracking, chase and overhead views](demo/preview.gif)](https://github.com/mianmian5/motion-replay/raw/refs/heads/main/demo/rear-end.mp4)
+
+**[Watch or download the 22-second demo (MP4)](https://github.com/mianmian5/motion-replay/raw/refs/heads/main/demo/rear-end.mp4)**
+
+The video pauses one frame before contact and again at 4.100 s. Watch the speed readings and brake signals, then compare the second run. Car A brakes 0.7 seconds earlier and stops 4.2 metres behind Car B.
+
+Both runs use the built-in synthetic examples. The player works offline without the files in the `demo/` folder.
+
 ## Quick start
 
 If you downloaded the ZIP, extract the whole folder first. Open [index.html](index.html) in Chrome or Edge. No installation, server or internet connection is required.
@@ -34,7 +44,7 @@ The browser generates all four examples in memory using [examples.js](examples.j
 
 Select **Open files** and choose one UTF-8 JSON track file, up to six browser-compatible videos, or both in the same selection. Supported file extensions are MP4, M4V, WebM and MOV. Encoding support varies by browser. Cameras start at the same time and play muted. Click a video to expand it and click again to return. **Close files** returns to the most recent example.
 
-All files are read locally. No uploads or browser storage are used. Selecting a new example releases the previous recording. No videos, sample JSON files or credentials are included.
+All files are read locally. No uploads or browser storage are used. Selecting a new example releases the previous recording. Only the synthetic preview and demonstration video are included. No imported recordings, track files or credentials are bundled.
 
 ### Track format
 
@@ -62,4 +72,3 @@ The player supports playback of material made with BeamNG.tech. For that materia
 Content shown courtesy of BeamNG GmbH
 
 The credit is a display overlay. It does not modify original files. The built-in synthetic examples are generated independently and carry their own label.
-

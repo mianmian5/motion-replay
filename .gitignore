@@ -1,4 +1,4 @@
-# Track only the standalone player and its documentation.
+# Track only the standalone player, documentation and demos.
 *
 !/.gitignore
 !/README.md
@@ -8,3 +8,6 @@
 !/playback.js
 !/spatial.js
 !/examples.js
+!/demo/
+!/demo/preview.gif
+!/demo/rear-end.mp4
