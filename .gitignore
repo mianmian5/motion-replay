@@ -1,0 +1,10 @@
+# Track only the standalone player and its documentation.
+*
+!/.gitignore
+!/README.md
+!/index.html
+!/player.css
+!/player.js
+!/playback.js
+!/spatial.js
+!/examples.js

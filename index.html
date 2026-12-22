@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>Motion Replay</title>
+    <link rel="stylesheet" href="player.css" />
+    <script defer src="playback.js"></script>
+    <script defer src="examples.js"></script>
+    <script defer src="spatial.js"></script>
+    <script defer src="player.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <h1>Motion Replay</h1>
+      </div>
+      <div class="scenarios">
+        <label for="examples">Example</label>
+        <select id="examples" aria-label="Select a synthetic example">
+          <option value="" hidden>Local files</option>
+        </select>
+        <div class="arrows">
+          <button id="prevCase" aria-label="Previous example" title="Previous example">‹</button>
+          <button id="nextCase" aria-label="Next example" title="Next example">›</button>
+        </div>
+      </div>
+      <div class="actions">
+        <span id="source" class="offline">Synthetic</span>
+        <button id="clear" hidden>Close files</button>
+        <button id="open">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v1M3 19h16l3-8H6z" /></svg
+          >Open files
+        </button>
+      </div>
+      <input id="files" type="file" multiple accept=".json,.mp4,.webm,.mov,.m4v" hidden />
+    </header>
+    <main>
+      <section id="notice" role="alert" hidden></section>
+      <div class="dashboard">
+        <div class="stack">
+          <section class="panel scene">
+            <div class="panel-title tools">
+              <div class="switches" role="group" aria-label="Replay views">
+                <button data-mode="split" aria-pressed="true">Multi-view</button>
+                <button data-mode="space" aria-pressed="false">3D</button>
+                <button data-mode="map" aria-pressed="false">Tracks</button>
+                <button data-mode="video" aria-pressed="false" hidden>Video</button>
+              </div>
+              <select id="view" aria-label="3D camera">
+                <option value="pair">Tracking camera</option>
+                <option value="auto">Auto director</option>
+                <option value="chase">Chase camera</option>
+                <option value="driver">Driver view</option>
+                <option value="top">Overhead</option>
+                <option value="free">Free orbit</option>
+              </select>
+              <select id="mapView" aria-label="Track framing">
+                <option value="fixed">Fit all tracks</option>
+                <option value="follow">Follow cars</option>
+              </select>
+              <button id="restore" hidden>Reset orbit</button>
+              <small id="sample"></small>
+            </div>
+            <div id="stage">
+              <div id="empty">
+                <h2>Open a recording</h2>
+                <p>Choose a trajectory JSON file or up to six videos.</p>
+                <button id="browse">Choose files</button>
+              </div>
+              <div id="mainCamera" hidden>
+                <canvas id="space" aria-label="3D view. Drag to orbit, scroll to zoom."></canvas>
+                <span class="lens" id="mainLens"></span>
+                <span class="demo-tag" id="demoTag">Synthetic replay</span>
+              </div>
+              <button id="aux" hidden title="Swap cameras" aria-label="Swap cameras">
+                <canvas id="angle"></canvas>
+                <span class="lens" id="secondLens">Chase camera</span>
+                <span class="swap" aria-hidden="true">⇄</span>
+              </button>
+              <div id="plane" hidden>
+                <span class="lens" id="mapLabel">Trajectories</span>
+                <canvas id="map" aria-label="Positions and recent trajectories"></canvas>
+              </div>
+              <div id="wall" hidden></div>
+              <div class="credit" id="credit" hidden>
+                <strong>BeamNG.tech</strong><span>Content shown courtesy of BeamNG GmbH</span>
+              </div>
+            </div>
+          </section>
+          <section class="panel graph">
+            <div class="panel-title">
+              <h2>Vehicle signals</h2>
+              <small id="chartNote"></small>
+              <div class="switches" role="group" aria-label="Signal">
+                <button data-plot="speed" aria-pressed="true">Speed</button>
+                <button data-plot="brake" aria-pressed="false">Brake</button>
+                <button data-plot="accel" aria-pressed="false">Acceleration</button>
+              </div>
+            </div>
+            <canvas id="graph" aria-label="Signal history. Click to seek."></canvas>
+          </section>
+        </div>
+        <aside class="stack">
+          <section class="panel metrics">
+            <div class="panel-title">
+              <h2>Vehicle data</h2>
+              <small id="units"></small>
+            </div>
+            <div class="scroll" id="readings"></div>
+          </section>
+          <section class="panel events">
+            <div class="panel-title">
+              <h2>Key events</h2>
+              <small id="eventCount"></small>
+            </div>
+            <div class="scroll" id="events"></div>
+          </section>
+        </aside>
+      </div>
+      <section class="panel transport">
+        <div class="time"><b id="clock">0.000</b><span id="duration"> / — s</span></div>
+        <div class="track">
+          <div id="marks"></div>
+          <input id="timeline" type="range" min="0" max="1" step="any" value="0" aria-label="Replay time" />
+        </div>
+        <div class="buttons">
+          <button id="back" aria-label="Previous frame" title="Previous frame">
+            <svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7z" /></svg>
+          </button>
+          <button id="next" aria-label="Next frame" title="Next frame">
+            <svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7z" /></svg>
+          </button>
+          <select id="rate" aria-label="Playback speed">
+            <option value="0.25">0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+          </select>
+          <button id="reset" title="Go to the beginning">Restart</button>
+          <button class="primary" id="play">Play</button>
+        </div>
+      </section>
+      <footer>
+        <span><kbd>Space</kbd> Play / pause　 <kbd>←</kbd> <kbd>→</kbd> Step</span>
+        <label id="attribution" hidden><input type="checkbox" id="creditOn" />BeamNG.tech footage</label>
+        <span id="info"></span>
+      </footer>
+    </main>
+  </body>
+</html>
